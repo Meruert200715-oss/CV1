@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MERUYERT // Cybersecurity Brawler CV</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600;700;800&family=Lilita+One&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+  :root {
+    --c: #00F0FF;
+    --c-dark: #0095D9;
+    --g: #FFD000;
+    --g-dark: #D98A00;
+    --pink: #FF2E63;
+    --green: #00E676;
+    --purple: #B537F2;
+    --glow: rgba(0, 240, 255, 0.45);
+    --bg-panel: rgba(13, 24, 56, 0.92);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background: radial-gradient(circle at 50% 42%, #1C357A 0%, #0A132E 58%, #050917 100%);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  #fx-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .sunburst {
+    position: fixed;
+    inset: -60%;
+    background: repeating-conic-gradient(from 0deg, rgba(0,240,255,0.03) 0deg 10deg, transparent 10deg 20deg);
+    animation: spinRays 70s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes spinRays { to { transform: rotate(360deg); } }
+
+  .wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1440px;
+    width: 100%;
+    height: 100%;
+    margin: 0 auto;
+    padding: 12px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* SUPERCELL GLOSSY HUD & BUTTONS */
+  .hud, .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .sc-btn {
+    position: relative;
+    background: linear-gradient(180deg, #1E3475 0%, #101E4A 100%);
+    border: 2.5px solid #3B5EC2;
+    border-radius: 12px;
+    padding: 7px 15px;
+    transform: skewX(-7deg);
+    box-shadow: 0 5px 0 #040814, inset 0 2px 0 rgba(255,255,255,0.22);
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.12s ease, filter 0.12s ease;
+  }
+  .sc-btn:hover { filter: brightness(1.12); transform: skewX(-7deg) translateY(-1px); }
+  .sc-btn:active { transform: skewX(-7deg) translateY(3px); box-shadow: 0 2px 0 #040814; }
+  .sc-btn > * { transform: skewX(7deg); }
+
+  .sc-gold {
+    background: linear-gradient(180deg, #FFE853 0%, #FFAE00 100%);
+    border-color: #FFF6B3;
+    color: #1F1200;
+    box-shadow: 0 5px 0 #7A4B00, inset 0 2px 0 rgba(255,255,255,0.65);
+  }
+  .sc-cyan {
+    background: linear-gradient(180deg, #33F5FF 0%, #009EE6 100%);
+    border-color: #C2FCFF;
+    color: #031326;
+    box-shadow: 0 5px 0 #004E7A, inset 0 2px 0 rgba(255,255,255,0.65);
+  }
+  .disp { font-family: 'Lilita One', cursive; letter-spacing: 0.6px; text-transform: uppercase; }
+  .tech { font-family: 'Chakra Petch', sans-serif; font-size: 0.72rem; font-weight: 700; color: var(--c); letter-spacing: 0.5px; }
+
+  /* MAIN 3-COLUMN ARENA */
+  .grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 325px 1fr 325px;
+    gap: 16px;
+  }
+  .panel {
+    background: linear-gradient(180deg, rgba(20, 36, 82, 0.94) 0%, rgba(10, 19, 46, 0.96) 100%);
+    border: 2.5px solid #2E4B9E;
+    border-radius: 18px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 8px 0 #040714, inset 0 2px 0 rgba(255,255,255,0.16);
+    position: relative;
+    overflow: hidden;
+  }
+  .panel::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--c), transparent);
+  }
+
+  .rarity-badge {
+    background: linear-gradient(90deg, var(--c-dark), var(--c));
+    color: #031024;
+    font-family: 'Chakra Petch', sans-serif;
+    font-weight: 700;
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .lvl-pill {
+    background: linear-gradient(180deg, #FF4D79, #D91648);
+    border: 1.5px solid #FFA3BA;
+    padding: 3px 9px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    box-shadow: 0 3px 0 #6E0721;
+  }
+  .bar-track {
+    height: 10px;
+    background: #050A1A;
+    border: 1.5px solid #233875;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.4);
+  }
+  .chip {
+    font-size: 0.71rem;
+    font-weight: 600;
+    background: #081029;
+    border: 1.5px solid #304FA6;
+    color: #E2ECFF;
+    padding: 5px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 2px;
+    transition: 0.15s;
+  }
+  .chip:hover { border-color: var(--g); color: #fff; background: #122152; }
+
+  /* CENTER STAGE & 3D-STYLED MASCOT */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    min-height: 0;
+  }
+  .bubble {
+    background: #FFFFFF;
+    color: #0B132B;
+    font-family: 'Chakra Petch', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 9px 16px;
+    border-radius: 14px;
+    border: 3px solid #090E24;
+    box-shadow: 0 5px 0 #040814;
+    text-align: center;
+    cursor: pointer;
+    z-index: 5;
+    max-width: 92%;
+    position: relative;
+  }
+  .bubble::after {
+    content: "";
+    position: absolute;
+    bottom: -10px; left: 50%; transform: translateX(-50%);
+    border-width: 10px 9px 0;
+    border-style: solid;
+    border-color: #FFFFFF transparent transparent;
+  }
+  .hero-zone {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+  }
+  .aura-ring {
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--glow) 0%, transparent 68%);
+    pointer-events: none;
+  }
+  .mascot-wrap {
+    position: relative;
+    z-index: 4;
+    height: 88%;
+    max-height: 310px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 12px 16px rgba(0,0,0,0.65));
+  }
+  .mascot-wrap svg { height: 100%; width: auto; overflow: visible; }
+  .pedestal {
+    position: absolute;
+    bottom: 6px;
+    width: 250px;
+    height: 54px;
+    border-radius: 50%;
+    border: 3px solid var(--c);
+    background: radial-gradient(ellipse at center, var(--glow) 0%, #09122B 75%);
+    box-shadow: 0 7px 0 #040814, 0 0 28px var(--glow), inset 0 0 14px var(--glow);
+    z-index: 2;
+  }
+
+  /* LOADOUT ITEMS */
+  .loadout-item {
+    background: linear-gradient(180deg, #0D1738 0%, #080F26 100%);
+    border: 2px solid #28428C;
+    border-radius: 11px;
+    padding: 8px 10px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #040714;
+    transition: 0.15s;
+  }
+  .loadout-item:hover { border-color: var(--g); transform: translateX(3px); }
+
+  /* SECONDARY VIEWS (SKILLS & QUESTS) */
+  .view { display: none; flex: 1; min-height: 0; }
+  .view.active { display: grid; }
+  .skills-grid {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .quests-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .mini-tag {
+    background: #132459;
+    border: 1px solid #3B5EC2;
+    color: #CBE0FF;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 6px;
+  }
+  .cert-item {
+    background: #081029;
+    border-left: 3.5px solid var(--g);
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="sunburst"></div>
+<canvas id="fx-canvas"></canvas>
+
+<div class="wrap">
+  <!-- TOP HUD -->
+  <header class="hud">
+    <div class="sc-btn" onclick="heroBounce()">
+      <span style="font-size:1.5rem">🦭</span>
+      <div>
+        <div class="disp" style="font-size:1.05rem;letter-spacing:0.8px">MERUYERT KENZHEBAYEVA</div>
+        <div class="tech">#AITU2028 • ASTANA, KAZAKHSTAN • CYBERSECURITY</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <div class="sc-btn">
+        <span style="font-size:1.2rem">🏆</span>
+        <div><b class="disp" style="color:var(--g);font-size:1rem">2,028</b><div class="tech">AITU B.SC.</div></div>
+      </div>
+      <div class="sc-btn">
+        <span style="font-size:1.2rem">🛡️</span>
+        <div><b class="disp" style="color:var(--c);font-size:1rem">340+</b><div class="tech">THM LABS</div></div>
+      </div>
+      <div class="sc-btn">
+        <span style="font-size:1.2rem">📜</span>
+        <div><b class="disp" style="color:var(--green);font-size:1rem">3 / 3</b><div class="tech">CISCO CERTS</div></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <a class="sc-btn disp" href="https://github.com/Meruert200715-oss" target="_blank"><span>⚡ GITHUB</span></a>
+      <button class="sc-btn disp sc-gold" onclick="window.print()"><span>📄 PRINT CV</span></button>
+    </div>
+  </header>
+
+  <!-- TAB 1: BRAWLER ARENA -->
+  <main class="grid view active" id="v-brawler">
+    <!-- LEFT PANEL -->
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="disp" style="font-size:0.95rem">⚡ BRAWLER INTEL</span>
+        <span class="rarity-badge" id="rTag">MYTHIC DEFENDER</span>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h1 class="disp" style="font-size:2.1rem;color:var(--c);text-shadow:0 3px 0 #040814">NERPA</h1>
+          <span class="disp lvl-pill">POWER 11</span>
+        </div>
+        <div class="tech" style="color:var(--g);margin-top:2px">CLASS: BLUE TEAM &amp; SOC ANALYST</div>
+      </div>
+
+      <p style="font-size:0.77rem;line-height:1.45;color:#D6E2FF">
+        2nd-year Cybersecurity student at <b>Astana IT University</b>. Cisco-certified in CCNA Networking, Cybersecurity Essentials &amp; NDG Linux. Seeking a <b>Junior SOC / Cybersecurity Internship</b> to defend enterprise networks.
+      </p>
+
+      <div>
+        <div style="font-size:0.72rem;display:flex;justify-content:space-between;font-weight:700">
+          <span>TRAFFIC &amp; PACKET ANALYSIS</span><span style="color:var(--c)">94 / 100</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:94%;background:linear-gradient(90deg,#0095D9,#00F0FF)"></div></div>
+
+        <div style="font-size:0.72rem;display:flex;justify-content:space-between;font-weight:700;margin-top:7px">
+          <span>LINUX &amp; NETWORK DEFENSE</span><span style="color:var(--green)">91 / 100</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:91%;background:linear-gradient(90deg,#00A854,#00E676)"></div></div>
+
+        <div style="font-size:0.72rem;display:flex;justify-content:space-between;font-weight:700;margin-top:7px">
+          <span>PYTHON &amp; POSTGRESQL</span><span style="color:var(--g)">88 / 100</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:88%;background:linear-gradient(90deg,#D98A00,#FFD000)"></div></div>
+      </div>
+
+      <div>
+        <div class="tech" style="margin-bottom:4px">📡 COMMS (CLICK TO COPY)</div>
+        <button class="chip" onclick="cp('meruert200715@icloud.com',this)">✉️ meruert200715@icloud.com</button>
+        <button class="chip" onclick="cp('+77054398144',this)">📱 +7 705 439 8144</button>
+        <a class="chip" href="https://tryhackme.com/p/meruert200715" target="_blank">🎯 TryHackMe Profile</a>
+      </div>
+    </section>
+
+    <!-- CENTER STAGE: 3D-GRADIENT VECTOR BRAWLER SEAL -->
+    <section class="stage">
+      <div class="bubble" id="msg" onclick="heroBounce()">"Packet anomaly spotted on port 443 — locking down the subnet!"</div>
+
+      <div class="hero-zone" onclick="heroBounce()">
+        <div class="aura-ring" id="aura"></div>
+        <div class="mascot-wrap" id="char">
+          <svg viewBox="0 0 360 390">
+            <defs>
+              <radialGradient id="furGrad" cx="42%" cy="32%" r="65%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="60%" stop-color="#DCE6FA"/>
+                <stop offset="100%" stop-color="#9EB3DF"/>
+              </radialGradient>
+              <linearGradient id="suitGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#293866"/>
+                <stop offset="100%" stop-color="#111936"/>
+              </linearGradient>
+              <linearGradient id="visorGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#80FAFF"/>
+                <stop offset="50%" stop-color="#00D9FF"/>
+                <stop offset="100%" stop-color="#0066B3"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Flipper Tail -->
+            <g id="tail">
+              <path d="M122 282 C72 288, 52 248, 72 220 C84 204, 108 212, 102 230 C97 245, 108 260, 132 260 Z" fill="url(#furGrad)" stroke="#080D21" stroke-width="6" stroke-linejoin="round"/>
+            </g>
+
+            <!-- Tactical Boots & Legs -->
+            <path d="M140 294 L136 346 L170 346 L173 296 Z M189 296 L192 346 L226 346 L222 294 Z" fill="url(#suitGrad)" stroke="#080D21" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M126 348 C126 335, 173 335, 173 348 L173 360 L126 360 Z M189 348 C189 335, 236 335, 236 348 L236 360 L189 360 Z" fill="url(#furGrad)" stroke="#080D21" stroke-width="6" stroke-linejoin="round"/>
+            <rect x="134" y="346" width="32" height="5" rx="2" fill="#00F0FF"/>
+            <rect x="196" y="346" width="32" height="5" rx="2" fill="#00F0FF"/>
+
+            <!-- Arms & Flipper Paws -->
+            <path d="M135 220 C98 226, 90 256, 114 274 L134 265 C121 253, 123 240, 140 238 Z M227 220 C264 226, 272 256, 248 274 L228 265 C241 253, 239 240, 222 238 Z" fill="url(#suitGrad)" stroke="#080D21" stroke-width="6" stroke-linejoin="round"/>
+            <circle cx="129" cy="270" r="18" fill="url(#furGrad)" stroke="#080D21" stroke-width="5.5"/>
+            <circle cx="233" cy="270" r="18" fill="url(#furGrad)" stroke="#080D21" stroke-width="5.5"/>
+
+            <!-- Cyber Hoodie Torso -->
+            <path d="M134 212 C134 200, 228 200, 228 212 L234 298 L128 298 Z" fill="url(#suitGrad)" stroke="#080D21" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M148 210 L181 242 L214 210" fill="none" stroke="#00F0FF" stroke-width="4" stroke-linecap="round"/>
+            <!-- Core Shield Emblem -->
+            <rect id="coreBadge" x="169" y="246" width="24" height="22" rx="6" fill="#00F0FF" stroke="#080D21" stroke-width="3.5"/>
+            <circle cx="181" cy="257" r="4" fill="#080D21"/>
+
+            <!-- Head & Cyber Visor -->
+            <g id="head">
+              <!-- Seal Ears / Whisker Tufts -->
+              <path d="M90 128 L66 136 L86 148 L72 160 L96 164 Z" fill="url(#furGrad)" stroke="#080D21" stroke-width="5.5" stroke-linejoin="round"/>
+              <path d="M270 128 L294 136 L274 148 L288 160 L264 164 Z" fill="url(#furGrad)" stroke="#080D21" stroke-width="5.5" stroke-linejoin="round"/>
+              <!-- Main Round Seal Head -->
+              <path d="M180 48 C236 48, 276 82, 276 130 C276 178, 238 210, 180 210 C122 210, 84 178, 84 130 C84 82, 124 48, 180 48 Z" fill="url(#furGrad)" stroke="#080D21" stroke-width="6.5"/>
+
+              <!-- Cyber Headset Band & Earcups -->
+              <path d="M84 124 C84 64, 276 64, 276 124" fill="none" stroke="#182347" stroke-width="11" stroke-linecap="round"/>
+              <path d="M84 124 C84 64, 276 64, 276 124" fill="none" stroke="#00F0FF" stroke-width="3.5" stroke-linecap="round"/>
+              <rect x="70" y="106" width="18" height="36" rx="8" fill="#182347" stroke="#080D21" stroke-width="5"/>
+              <rect x="272" y="106" width="18" height="36" rx="8" fill="#182347" stroke="#080D21" stroke-width="5"/>
+
+              <!-- Glowing Tactical Visor Goggles -->
+              <rect x="106" y="96" width="148" height="46" rx="22" fill="url(#visorGrad)" stroke="#080D21" stroke-width="5.5" opacity="0.92"/>
+              <path d="M122 106 L154 106" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.8"/>
+
+              <!-- Expressive Anime/Brawl Eyes -->
+              <ellipse cx="148" cy="120" rx="15" ry="20" fill="#070B19"/>
+              <circle cx="143" cy="112" r="6" fill="#FFFFFF"/>
+              <circle cx="153" cy="125" r="2.5" fill="#00F0FF"/>
+
+              <ellipse cx="212" cy="120" rx="15" ry="20" fill="#070B19"/>
+              <circle cx="207" cy="112" r="6" fill="#FFFFFF"/>
+              <circle cx="217" cy="125" r="2.5" fill="#00F0FF"/>
+
+              <!-- Cute Seal Snout, Nose & Whiskers -->
+              <ellipse cx="180" cy="158" rx="34" ry="22" fill="#FFFFFF" opacity="0.85"/>
+              <path d="M170 148 C170 143, 190 143, 190 148 C190 154, 183 158, 180 158 C177 158, 170 154, 170 148 Z" fill="#1E2942"/>
+              <path d="M163 164 Q172 173 180 163 Q188 173 197 164" fill="none" stroke="#1E2942" stroke-width="4.5" stroke-linecap="round"/>
+              <line x1="126" y1="154" x2="146" y2="157" stroke="#6478A8" stroke-width="3" stroke-linecap="round"/>
+              <line x1="124" y1="164" x2="145" y2="164" stroke="#6478A8" stroke-width="3" stroke-linecap="round"/>
+              <line x1="234" y1="154" x2="214" y2="157" stroke="#6478A8" stroke-width="3" stroke-linecap="round"/>
+              <line x1="236" y1="164" x2="215" y2="164" stroke="#6478A8" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+        <div class="pedestal"></div>
+      </div>
+
+      <!-- SKIN / MODE SWITCHER -->
+      <div style="display:flex;gap:8px;z-index:5">
+        <button class="chip" onclick="setMode('#00F0FF','#0095D9','rgba(0,240,255,0.48)','MYTHIC DEFENDER')">🛡️ BLUE TEAM</button>
+        <button class="chip" onclick="setMode('#FF2E63','#B8143D','rgba(255,46,99,0.50)','CHROMATIC RECON')">🔍 PACKET SNIFFER</button>
+        <button class="chip" onclick="setMode('#FFD000','#D98A00','rgba(255,208,0,0.52)','HYPERCHARGE')">⚡ ZERO-DAY</button>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: LOADOUT -->
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="disp" style="font-size:0.95rem">⚙️ COMBAT LOADOUT</span>
+        <span class="tech" style="color:var(--g)">MAXED OUT</span>
+      </div>
+
+      <div class="loadout-item" onclick="say('Wireshark: Deep TCP/IP packet inspection & anomaly isolation.')">
+        <div style="display:flex;justify-content:space-between"><b style="font-size:0.78rem;color:var(--green)">📡 GADGET 1 • PACKET CAPTURE</b><span class="tech">WIRESHARK</span></div>
+        <p style="font-size:0.71rem;color:#A8B8E6;margin-top:2px">Live traffic analysis, protocol filtering &amp; log monitoring.</p>
+      </div>
+
+      <div class="loadout-item" onclick="say('Nmap + Bash: Active port enumeration & Ubuntu hardening.')">
+        <div style="display:flex;justify-content:space-between"><b style="font-size:0.78rem;color:var(--green)">🔍 GADGET 2 • PORT RECON</b><span class="tech">NMAP / CLI</span></div>
+        <p style="font-size:0.71rem;color:#A8B8E6;margin-top:2px">Network scanning, Linux permissions &amp; Bash scripting.</p>
+      </div>
+
+      <div class="loadout-item" onclick="say('CCNA Shield: Cisco IOS VLAN segmentation & stateful firewalls.')">
+        <div style="display:flex;justify-content:space-between"><b style="font-size:0.78rem;color:var(--g)">🛡️ STAR POWER • VLAN SHIELD</b><span class="tech">CISCO CCNA</span></div>
+        <p style="font-size:0.71rem;color:#A8B8E6;margin-top:2px">IPv4/IPv6 subnetting, routing, switching &amp; ACLs.</p>
+      </div>
+
+      <div class="loadout-item" onclick="say('PostgreSQL Vault: 1NF–BCNF normalization, triggers & indexed SQL.')">
+        <div style="display:flex;justify-content:space-between"><b style="font-size:0.78rem;color:var(--g)">🗄️ STAR POWER • SQL VAULT</b><span class="tech">POSTGRES</span></div>
+        <p style="font-size:0.71rem;color:#A8B8E6;margin-top:2px">Python automation, relational schemas, joins &amp; triggers.</p>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#1C3378,#0E1B47);border:2px solid var(--c);border-radius:12px;padding:10px;box-shadow:inset 0 0 15px rgba(0,240,255,0.2)">
+        <div class="tech">🎮 ACTIVE QUEST</div>
+        <div class="disp" style="font-size:1rem;color:#fff;margin:2px 0">JUNIOR SOC / CYBER INTERN</div>
+        <p style="font-size:0.71rem;color:#CBD5E1">Ready to join a Security Operations or Network Defense team.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- TAB 2: SKILLS DECK (6 GLOSSY BRAWLER CARDS) -->
+  <section class="view skills-grid" id="v-skills">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between"><span class="rarity-badge">MYTHIC</span><span class="disp" style="color:var(--g)">LVL 11</span></div>
+      <h2 class="disp" style="font-size:1.3rem;color:var(--c)">🛡️ BLUE TEAM &amp; SOC</h2>
+      <p style="font-size:0.76rem;color:#D6E2FF">Threat detection, packet capture analysis, security log triage, and incident containment.</p>
+      <div class="tag-row"><span class="mini-tag">Wireshark</span><span class="mini-tag">Log Monitoring</span><span class="mini-tag">SOC Level 1</span><span class="mini-tag">Traffic Analysis</span></div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between"><span class="rarity-badge">MYTHIC</span><span class="disp" style="color:var(--g)">LVL 11</span></div>
+      <h2 class="disp" style="font-size:1.3rem;color:var(--c)">🌐 CISCO NETWORKING</h2>
+      <p style="font-size:0.76rem;color:#D6E2FF">Enterprise routing &amp; switching, VLAN isolation, and stateful/stateless firewall policies.</p>
+      <div class="tag-row"><span class="mini-tag">TCP/IP &amp; OSI</span><span class="mini-tag">IPv4 / IPv6</span><span class="mini-tag">VLANs</span><span class="mini-tag">Cisco IOS CLI</span></div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between"><span class="rarity-badge" style="background:var(--green)">EPIC</span><span class="disp" style="color:var(--g)">LVL 10</span></div>
+      <h2 class="disp" style="font-size:1.3rem;color:var(--green)">🐧 LINUX &amp; BASH</h2>
+      <p style="font-size:0.76rem;color:#D6E2FF">System administration on Ubuntu, privilege &amp; file permission hardening, and CLI automation.</p>
+      <div class="tag-row"><span class="mini-tag">Ubuntu Linux</span><span class="mini-tag">Bash Scripting</span><span class="mini-tag">chmod / chown</span><span class="mini-tag">SSH</span></div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between"><span class="rarity-badge" style="background:var(--g)">LEGENDARY</span><span class="disp" style="color:var(--g)">LVL 10</span></div>
+      <h2 class="disp" style="font-size:1.3rem;color:var(--g)">🗄️ POSTGRESQL &amp; DATA</h2>
+      <p style="font-size:0.76rem;color:#D6E2FF">Relational database design from 1NF to BCNF, complex joins, subqueries, triggers, and indexes.</p>
+      <div class="tag-row"><span class="mini-tag">PostgreSQL</span><span class="mini-tag">1NF–BCNF</span><span class="mini-tag">Triggers</span><span class="mini-tag">SQL Indexes</span></div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between"><span class="rarity-badge" style="background:var(--green)">EPIC</span><span class="disp" style="color:var(--g)">LVL 10</span></div>
+      <h2 class="disp" style="font-size:1.3rem;color:var(--green)">🐍 PYTHON &amp; RECON</h2>
+      <p style="font-size:0.76rem;color:#D6E2FF">Security scripting, log parsing, network reconnaissance with Nmap, and Git workflows.</p>
+      <div class="tag-row"><span class="mini-tag">Python</span><span class="mini-tag">Nmap</span><span class="mini-tag">Git / GitHub</span><span class="mini-tag">Packet Tracer</span></div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between"><span class="rarity-badge" style="background:var(--pink);color:#fff">PASSIVE</span><span class="disp" style="color:var(--g)">MAX</span></div>
+      <h2 class="disp" style="font-size:1.3rem;color:#FF7597">🌍 LANGUAGES &amp; COMMS</h2>
+      <p style="font-size:0.76rem;color:#D6E2FF">Multilingual technical documentation, SOC incident reporting, and cross-team collaboration.</p>
+      <div class="tag-row"><span class="mini-tag">Kazakh (Native)</span><span class="mini-tag">Russian (Fluent)</span><span class="mini-tag">English (B2+)</span></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: QUESTS & CERTIFICATIONS (TROPHY ROAD) -->
+  <section class="view quests-grid" id="v-quests">
+    <div class="panel" style="border-color:var(--g)">
+      <div>
+        <div style="display:flex;justify-content:space-between"><span class="rarity-badge" style="background:var(--g)">MAIN CAMPAIGN</span><span class="tech" style="color:var(--g)">2025 – 2028</span></div>
+        <h2 class="disp" style="font-size:1.45rem;color:var(--g);margin-top:6px">🎓 ASTANA IT UNIVERSITY</h2>
+        <div class="tech" style="color:#fff;margin-top:2px">B.SC. IN CYBERSECURITY • ASTANA, KZ</div>
+      </div>
+      <p style="font-size:0.78rem;line-height:1.5;color:#D6E2FF">
+        Focused on Network Security, Cryptography, Operating Systems, Relational Databases, and Defensive Security Operations. Active participant in Capture The Flag (CTF) and SOC simulation labs.
+      </p>
+      <div class="cert-item"><b>Current Rank:</b> 2nd-Year Cybersecurity Undergraduate</div>
+    </div>
+
+    <div class="panel">
+      <div>
+        <div style="display:flex;justify-content:space-between"><span class="rarity-badge">VERIFIED BADGES</span><span class="tech">CISCO ACADEMY</span></div>
+        <h2 class="disp" style="font-size:1.45rem;color:var(--c);margin-top:6px">📜 CISCO CERTIFICATIONS</h2>
+      </div>
+      <div>
+        <div class="cert-item"><b>CCNA: Introduction to Networks</b><br><span style="color:#9FB3E8;font-size:0.7rem">Routing, switching, IPv4/IPv6 addressing &amp; Ethernet</span></div>
+        <div class="cert-item"><b>Cybersecurity Essentials</b><br><span style="color:#9FB3E8;font-size:0.7rem">Threat intelligence, CIA triad, cryptography &amp; endpoint defense</span></div>
+        <div class="cert-item"><b>NDG Linux Essentials</b><br><span style="color:#9FB3E8;font-size:0.7rem">Command line mastery, permissions, processes &amp; shell scripts</span></div>
+      </div>
+      <div class="tech" style="color:var(--green)">✔ ALL 3 CREDENTIALS UNLOCKED</div>
+    </div>
+
+    <div class="panel">
+      <div>
+        <div style="display:flex;justify-content:space-between"><span class="rarity-badge" style="background:var(--pink);color:#fff">LIVE ARENA</span><span class="tech">HANDS-ON LABS</span></div>
+        <h2 class="disp" style="font-size:1.45rem;color:#FF7597;margin-top:6px">🎯 TRYHACKME PATHS</h2>
+      </div>
+      <div>
+        <div class="cert-item"><b>SOC Level 1 Path</b><br><span style="color:#9FB3E8;font-size:0.7rem">SIEM triage, phishing analysis, Wireshark &amp; traffic forensics</span></div>
+        <div class="cert-item"><b>Cyber Security 101</b><br><span style="color:#9FB3E8;font-size:0.7rem">Linux, Windows, networking &amp; offensive/defensive fundamentals</span></div>
+        <div class="cert-item"><b>Pre Security</b><br><span style="color:#9FB3E8;font-size:0.7rem">How the web works, DNS, HTTP/S &amp; packet flow</span></div>
+      </div>
+      <a class="sc-btn disp sc-cyan" style="justify-content:center;margin-top:4px" href="https://tryhackme.com/p/meruert200715" target="_blank"><span>🔗 OPEN TRYHACKME PROFILE</span></a>
+    </div>
+  </section>
+
+  <!-- BOTTOM NAVIGATION -->
+  <footer class="nav">
+    <div style="display:flex;gap:10px">
+      <button class="sc-btn disp sc-cyan" id="t-brawler" onclick="tab('brawler')"><span>🦭 BRAWLER</span></button>
+      <button class="sc-btn disp" id="t-skills" onclick="tab('skills')"><span>⚡ SKILLS (6)</span></button>
+      <button class="sc-btn disp" id="t-quests" onclick="tab('quests')"><span>🏆 QUESTS &amp; CERTS</span></button>
+    </div>
+    <a class="sc-btn disp sc-gold" href="mailto:meruert200715@icloud.com?subject=Cybersecurity%20Internship%20-%20Meruyert%20Kenzhebayeva"><span>⚔️ HIRE / RECRUIT</span></a>
+  </footer>
+</div>
+
+<script>
+  // 1. GSAP ENTRANCE & IDLE CHARACTER ANIMATIONS
+  gsap.from(".panel", { y: 28, opacity: 0, duration: 0.55, stagger: 0.1, ease: "back.out(1.4)" });
+  gsap.to("#char", { y: -12, scaleY: 1.03, duration: 1.5, repeat: -1, yoyo: true, ease: "sine.inOut" });
+  gsap.to("#head", { rotation: 2.5, transformOrigin: "180px 195px", duration: 1.8, repeat: -1, yoyo: true, ease: "sine.inOut" });
+  gsap.to("#tail", { rotation: 10, transformOrigin: "125px 270px", duration: 0.9, repeat: -1, yoyo: true, ease: "sine.inOut" });
+  gsap.to("#aura", { scale: 1.16, duration: 1.7, repeat: -1, yoyo: true, ease: "sine.inOut" });
+  gsap.to("#msg", { y: -5, duration: 1.3, repeat: -1, yoyo: true, ease: "sine.inOut" });
+
+  // 2. FLOATING CYBER PARTICLES ON CANVAS
+  const cvs = document.getElementById("fx-canvas");
+  const ctx = cvs.getContext("2d");
+  let w, h, pts = [];
+  function resize() { w = cvs.width = window.innerWidth; h = cvs.height = window.innerHeight; }
+  window.addEventListener("resize", resize); resize();
+  for (let k = 0; k < 42; k++) {
+    pts.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.5 + 1, vy: -(Math.random() * 0.6 + 0.2), a: Math.random() * 0.5 + 0.15 });
+  }
+  function loop() {
+    ctx.clearRect(0, 0, w, h);
+    const col = getComputedStyle(document.documentElement).getPropertyValue("--c").trim() || "#00F0FF";
+    pts.forEach(p => {
+      p.y += p.vy;
+      if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+      ctx.globalAlpha = p.a;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  // 3. INTERACTIVE VOICE LINES, MODES & TABS
+  const quotes = [
+    "Packet anomaly spotted on port 443 — locking down the subnet!",
+    "Cisco CCNA verified. Zero unauthorized VLAN hops allowed!",
+    "Wireshark & Nmap sweep complete — perimeter is 100% secure.",
+    "1NF to BCNF normalized — PostgreSQL vault locked tight!"
+  ];
+  let qi = 0;
+
+  function heroBounce() {
+    gsap.fromTo("#char",
+      { scaleY: 0.84, scaleX: 1.14, y: 12 },
+      { scaleY: 1, scaleX: 1, y: -18, duration: 0.55, ease: "elastic.out(1.3, 0.38)" }
+    );
+    qi = (qi + 1) % quotes.length;
+    document.getElementById("msg").textContent = '"' + quotes[qi] + '"';
+  }
+
+  function say(text) {
+    document.getElementById("msg").textContent = '"' + text + '"';
+    heroBounce();
+  }
+
+  function setMode(c, cDark, glow, tag) {
+    document.documentElement.style.setProperty("--c", c);
+    document.documentElement.style.setProperty("--c-dark", cDark);
+    document.documentElement.style.setProperty("--glow", glow);
+    document.getElementById("rTag").textContent = tag;
+    document.getElementById("coreBadge").setAttribute("fill", c);
+    heroBounce();
+  }
+
+  function tab(id) {
+    ["brawler", "skills", "quests"].forEach(k => {
+      document.getElementById("v-" + k).classList.toggle("active", k === id);
+      document.getElementById("t-" + k).classList.toggle("sc-cyan", k === id);
+    });
+    gsap.from("#v-" + id + " .panel", { y: 18, opacity: 0, duration: 0.35, stagger: 0.06, ease: "power2.out" });
+  }
+
+  function cp(val, btn) {
+    navigator.clipboard.writeText(val);
+    const old = btn.textContent;
+    btn.textContent = "✅ Copied!";
+    setTimeout(() => btn.textContent = old, 1200);
+  }
+</script>
+</body>
+</html>
